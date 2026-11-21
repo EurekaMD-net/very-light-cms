@@ -109,6 +109,27 @@ const prose = proseLines.join("\n");
 const sentences = prose
   .replace(/\n+/g, " ")
   .split(/(?<=[.!?])\s+/);
+// Check 1 alone reads the same sentences minus a line that (1) is exactly
+// "Not scanned this week: " plus a ", "-separated list of A-Z symbols
+// (optionally ".X"), (2) comes directly after the line "**N tickers in
+// universe · M scanned · 13 sectors**", (3) comes directly before the line
+// "Sectors covered: XLU, XLI, XLP, XLE, XLF, XLV, XLB, XLY, XLK, XLC, XLRE,
+// IBB, XBI", (4) lists exactly N − M symbols, (5) none of which is in the
+// CSV; the skip is decided on the raw lines, before table rows are dropped.
+// Checks 2-4 read the same lines as before (all but table rows).
+const check1Sentences = rawMd
+  .split(/\r?\n/)
+  .filter((l, i, all) => {
+    const m = /^Not scanned this week: ([A-Z]+(?:\.[A-Z])?(?:, [A-Z]+(?:\.[A-Z])?)*)$/.exec(l);
+    const n = /^\*\*(\d+) tickers in universe · (\d+) scanned · 13 sectors\*\*$/.exec(all[i - 1] ?? "");
+    const next = all[i + 1] === "Sectors covered: XLU, XLI, XLP, XLE, XLF, XLV, XLB, XLY, XLK, XLC, XLRE, IBB, XBI";
+    const ts = m ? m[1].split(", ") : [];
+    return !(m && n && next && ts.length === Number(n[1]) - Number(n[2]) && ts.every((t) => !facts.has(t)));
+  })
+  .filter((l) => !/^\s*\|/.test(l)) // drop table rows
+  .join("\n")
+  .replace(/\n+/g, " ")
+  .split(/(?<=[.!?])\s+/);
 
 const findings = []; // {sev, msg}
 const hard = () => findings.some((f) => f.sev === "HARD");
@@ -146,7 +167,7 @@ const symbolMarked = (sent, t) =>
 // says "at p24%" is an acronym, not a ticker.
 const NEAR = 40;
 const unknownCtx = new Map(); // ticker -> {hard: bool}
-for (const sent of sentences) {
+for (const sent of check1Sentences) {
   for (const t of tickersIn(sent)) {
     if (facts.has(t)) continue;
     const cur = unknownCtx.get(t) ?? { hard: false };
