@@ -184,7 +184,7 @@ See `env.example` for the full reference.
 
 ```bash
 npm run dev         # tsx watch — hot reload
-npm run build       # tsc → dist/
+npm run build       # tsc → dist/, plus src/db/schema.sql
 npm run typecheck   # tsc --noEmit (zero errors required)
 npm test            # vitest run
 npm run seed:admin  # create admin user (ADMIN_EMAIL + ADMIN_PASSWORD)

@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 
 /** Consistent success envelope: { data } */
-export function ok<T>(c: Context, data: T, status: 200 | 201 = 200) {
+export function ok<T>(c: Context, data: T, status: 200 | 201 = 200): Response {
   return c.json({ data }, status);
 }
 

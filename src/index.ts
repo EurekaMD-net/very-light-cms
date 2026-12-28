@@ -91,7 +91,7 @@ app.route("/api/pages", pages);
 
 // Write routes — JWT required (Bearer header or cookie):
 // POST /api/pages, PUT /api/pages/:slug, DELETE /api/pages/:slug
-app.use("/api/pages", apiAuthGuard);
+app.use("/api/pages/*", apiAuthGuard); // "/*" matches /api/pages too; the exact path alone left /:slug open
 app.route("/api/pages", pagesWrite);
 
 // ── Admin UI ──────────────────────────────────────────────────────────────────
