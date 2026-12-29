@@ -18,7 +18,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^11.9.1",
+    "better-sqlite3": "^13.2.0",
     "gray-matter": "^4.0.3",
     "hono": "^4.7.7",
     "jsonwebtoken": "^9.0.3",
@@ -36,7 +36,7 @@
     "vlcms": "./dist/cli/index.js"
   },
   "allowScripts": {
-    "better-sqlite3": true,
+    "better-sqlite3": false,
     "esbuild": true
   }
 }
